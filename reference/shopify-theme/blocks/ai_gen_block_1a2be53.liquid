@@ -1,0 +1,754 @@
+{% doc %}
+  @prompt
+    In the featured collection / product grid section, replace the current grid layout with a horizontal infinite scroll product list. Products should scroll horizontally (left to right) in a single row with smooth infinite/looping scroll or auto-scroll behavior. Each product card should show the product image, title, and price. The scroll should be touch-friendly on mobile and work with mouse drag or arrow buttons on desktop. Style should match a premium light theme with warm golden accents.
+{% enddoc %}
+{% assign ai_gen_id = block.id | replace: '_', '' | downcase %}
+
+{% style %}
+  .ai-infinite-scroll-{{ ai_gen_id }} {
+    width: {{ block.settings.desktop_width_percent }}%;
+    max-width: 100%;
+    overflow: hidden;
+    position: relative;
+    background-color: {{ block.settings.background_color }};
+    padding: {{ block.settings.section_padding }}px 0;
+  }
+
+  .ai-infinite-scroll-container-{{ ai_gen_id }} {
+    position: relative;
+    width: 100%;
+  }
+
+  .ai-infinite-scroll-header-{{ ai_gen_id }} {
+    text-align: {{ block.settings.heading_alignment }};
+    margin-bottom: 30px;
+    padding: 0 20px;
+  }
+
+  .ai-infinite-scroll-title-{{ ai_gen_id }} {
+    font-size: {{ block.settings.heading_size }}px;
+    color: {{ block.settings.heading_color }};
+    margin: 0 0 10px;
+    font-weight: 600;
+  }
+
+  .ai-infinite-scroll-subtitle-{{ ai_gen_id }} {
+    font-size: {{ block.settings.subheading_size }}px;
+    color: {{ block.settings.subheading_color }};
+    margin: 0;
+  }
+
+  .ai-infinite-scroll-wrapper-{{ ai_gen_id }} {
+    position: relative;
+    overflow: hidden;
+    cursor: grab;
+    user-select: none;
+  }
+
+  .ai-infinite-scroll-wrapper-{{ ai_gen_id }}:active {
+    cursor: grabbing;
+  }
+
+  .ai-infinite-scroll-track-{{ ai_gen_id }} {
+    display: flex;
+    gap: {{ block.settings.card_gap }}px;
+    will-change: transform;
+  }
+
+  .ai-infinite-scroll-track-{{ ai_gen_id }}.ai-scrolling-{{ ai_gen_id }} {
+    animation: ai-scroll-{{ ai_gen_id }} {{ block.settings.scroll_speed }}s linear infinite;
+  }
+
+  .ai-infinite-scroll-track-{{ ai_gen_id }}.ai-paused-{{ ai_gen_id }} {
+    animation-play-state: paused;
+  }
+
+  @keyframes ai-scroll-{{ ai_gen_id }} {
+    0% {
+      transform: translateX(0);
+    }
+    100% {
+      transform: translateX(-50%);
+    }
+  }
+
+  .ai-product-card-{{ ai_gen_id }} {
+    flex: 0 0 {{ block.settings.card_width }}px;
+    background-color: {{ block.settings.card_background }};
+    border-radius: {{ block.settings.card_border_radius }}px;
+    overflow: hidden;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  }
+
+  .ai-product-card-{{ ai_gen_id }}:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 16px rgba(139, 105, 20, 0.15);
+  }
+
+  .ai-product-image-wrapper-{{ ai_gen_id }} {
+    position: relative;
+    width: 100%;
+    padding-bottom: {{ block.settings.image_aspect_ratio }}%;
+    overflow: hidden;
+    background-color: #f5f5f5;
+  }
+
+  .ai-product-image-{{ ai_gen_id }} {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.3s ease;
+  }
+
+  .ai-product-card-{{ ai_gen_id }}:hover .ai-product-image-{{ ai_gen_id }} {
+    transform: scale(1.05);
+  }
+
+  .ai-product-info-{{ ai_gen_id }} {
+    padding: {{ block.settings.card_padding }}px;
+  }
+
+  .ai-product-title-{{ ai_gen_id }} {
+    font-size: {{ block.settings.product_title_size }}px;
+    color: {{ block.settings.product_title_color }};
+    margin: 0 0 8px;
+    font-weight: 500;
+    line-height: 1.3;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .ai-product-price-{{ ai_gen_id }} {
+    font-size: {{ block.settings.product_price_size }}px;
+    color: {{ block.settings.product_price_color }};
+    font-weight: 600;
+  }
+
+  .ai-product-compare-price-{{ ai_gen_id }} {
+    font-size: {{ block.settings.product_price_size | minus: 2 }}px;
+    color: {{ block.settings.compare_price_color }};
+    text-decoration: line-through;
+    margin-left: 8px;
+    opacity: 0.7;
+  }
+
+  .ai-scroll-controls-{{ ai_gen_id }} {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 10;
+    display: flex;
+    gap: 10px;
+  }
+
+  .ai-scroll-controls-{{ ai_gen_id }}.ai-left-{{ ai_gen_id }} {
+    left: 10px;
+  }
+
+  .ai-scroll-controls-{{ ai_gen_id }}.ai-right-{{ ai_gen_id }} {
+    right: 10px;
+  }
+
+  .ai-scroll-btn-{{ ai_gen_id }} {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background-color: {{ block.settings.arrow_background }};
+    border: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s ease;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  }
+
+  .ai-scroll-btn-{{ ai_gen_id }}:hover {
+    background-color: {{ block.settings.arrow_hover_background }};
+    transform: scale(1.1);
+  }
+
+  .ai-scroll-btn-{{ ai_gen_id }} svg {
+    width: 20px;
+    height: 20px;
+    fill: {{ block.settings.arrow_color }};
+  }
+
+  .ai-empty-state-{{ ai_gen_id }} {
+    text-align: center;
+    padding: 60px 20px;
+    color: #999;
+  }
+
+  .ai-empty-state-{{ ai_gen_id }} svg {
+    width: 80px;
+    height: 80px;
+    margin-bottom: 20px;
+    opacity: 0.3;
+  }
+
+  @media screen and (max-width: 768px) {
+    .ai-product-card-{{ ai_gen_id }} {
+      flex: 0 0 {{ block.settings.card_width_mobile }}px;
+    }
+
+    .ai-scroll-controls-{{ ai_gen_id }} {
+      display: none;
+    }
+
+    .ai-infinite-scroll-title-{{ ai_gen_id }} {
+      font-size: {{ block.settings.heading_size | times: 0.7 }}px;
+    }
+
+    .ai-infinite-scroll-subtitle-{{ ai_gen_id }} {
+      font-size: {{ block.settings.subheading_size | times: 0.85 }}px;
+    }
+  }
+{% endstyle %}
+
+<infinite-scroll-products-{{ ai_gen_id }}
+  class="ai-infinite-scroll-{{ ai_gen_id }}"
+  data-auto-scroll="{{ block.settings.enable_auto_scroll }}"
+  data-scroll-speed="{{ block.settings.scroll_speed }}"
+  data-pause-on-hover="{{ block.settings.pause_on_hover }}"
+  {{ block.shopify_attributes }}
+>
+  <div class="ai-infinite-scroll-container-{{ ai_gen_id }}">
+    {% if block.settings.heading != blank or block.settings.subheading != blank %}
+      <div class="ai-infinite-scroll-header-{{ ai_gen_id }}">
+        {% if block.settings.heading != blank %}
+          <h2 class="ai-infinite-scroll-title-{{ ai_gen_id }}">{{ block.settings.heading }}</h2>
+        {% endif %}
+        {% if block.settings.subheading != blank %}
+          <p class="ai-infinite-scroll-subtitle-{{ ai_gen_id }}">{{ block.settings.subheading }}</p>
+        {% endif %}
+      </div>
+    {% endif %}
+
+    {% if block.settings.collection != blank and block.settings.collection.products.size > 0 %}
+      <div class="ai-infinite-scroll-wrapper-{{ ai_gen_id }}">
+        {% if block.settings.show_arrows %}
+          <div class="ai-scroll-controls-{{ ai_gen_id }} ai-left-{{ ai_gen_id }}">
+            <button class="ai-scroll-btn-{{ ai_gen_id }} ai-scroll-left-{{ ai_gen_id }}" aria-label="Scroll left">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+                <path d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z"/>
+              </svg>
+            </button>
+          </div>
+        {% endif %}
+
+        <div class="ai-infinite-scroll-track-{{ ai_gen_id }}">
+          {% for product in block.settings.collection.products limit: block.settings.product_limit %}
+            <div class="ai-product-card-{{ ai_gen_id }}">
+              <a href="{{ product.url }}" class="ai-product-link-{{ ai_gen_id }}">
+                <div class="ai-product-image-wrapper-{{ ai_gen_id }}">
+                  {% if product.featured_image %}
+                    <img
+                      src="{{ product.featured_image | image_url: width: 600 }}"
+                      alt="{{ product.featured_image.alt | escape }}"
+                      class="ai-product-image-{{ ai_gen_id }}"
+                      loading="lazy"
+                      width="600"
+                      height="{{ 600 | times: block.settings.image_aspect_ratio | divided_by: 100 }}"
+                    >
+                  {% else %}
+                    <div class="ai-product-image-placeholder-{{ ai_gen_id }}">
+                      {{ 'product-1' | placeholder_svg_tag }}
+                    </div>
+                  {% endif %}
+                </div>
+                <div class="ai-product-info-{{ ai_gen_id }}">
+                  <h3 class="ai-product-title-{{ ai_gen_id }}">{{ product.title }}</h3>
+                  <div class="ai-product-price-{{ ai_gen_id }}">
+                    {% if product.compare_at_price > product.price %}
+                      <span class="ai-product-sale-price-{{ ai_gen_id }}">{{ product.price | money }}</span>
+                      <span class="ai-product-compare-price-{{ ai_gen_id }}">{{ product.compare_at_price | money }}</span>
+                    {% else %}
+                      {{ product.price | money }}
+                    {% endif %}
+                  </div>
+                </div>
+              </a>
+            </div>
+          {% endfor %}
+
+          {% for product in block.settings.collection.products limit: block.settings.product_limit %}
+            <div class="ai-product-card-{{ ai_gen_id }}">
+              <a href="{{ product.url }}" class="ai-product-link-{{ ai_gen_id }}">
+                <div class="ai-product-image-wrapper-{{ ai_gen_id }}">
+                  {% if product.featured_image %}
+                    <img
+                      src="{{ product.featured_image | image_url: width: 600 }}"
+                      alt="{{ product.featured_image.alt | escape }}"
+                      class="ai-product-image-{{ ai_gen_id }}"
+                      loading="lazy"
+                      width="600"
+                      height="{{ 600 | times: block.settings.image_aspect_ratio | divided_by: 100 }}"
+                    >
+                  {% else %}
+                    <div class="ai-product-image-placeholder-{{ ai_gen_id }}">
+                      {{ 'product-1' | placeholder_svg_tag }}
+                    </div>
+                  {% endif %}
+                </div>
+                <div class="ai-product-info-{{ ai_gen_id }}">
+                  <h3 class="ai-product-title-{{ ai_gen_id }}">{{ product.title }}</h3>
+                  <div class="ai-product-price-{{ ai_gen_id }}">
+                    {% if product.compare_at_price > product.price %}
+                      <span class="ai-product-sale-price-{{ ai_gen_id }}">{{ product.price | money }}</span>
+                      <span class="ai-product-compare-price-{{ ai_gen_id }}">{{ product.compare_at_price | money }}</span>
+                    {% else %}
+                      {{ product.price | money }}
+                    {% endif %}
+                  </div>
+                </div>
+              </a>
+            </div>
+          {% endfor %}
+        </div>
+
+        {% if block.settings.show_arrows %}
+          <div class="ai-scroll-controls-{{ ai_gen_id }} ai-right-{{ ai_gen_id }}">
+            <button class="ai-scroll-btn-{{ ai_gen_id }} ai-scroll-right-{{ ai_gen_id }}" aria-label="Scroll right">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+                <path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/>
+              </svg>
+            </button>
+          </div>
+        {% endif %}
+      </div>
+    {% else %}
+      <div class="ai-empty-state-{{ ai_gen_id }}">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M7 18c-1.1 0-1.99.9-1.99 2S5.9 22 7 22s2-.9 2-2-.9-2-2-2zM1 2v2h2l3.6 7.59-1.35 2.45c-.16.28-.25.61-.25.96 0 1.1.9 2 2 2h12v-2H7.42c-.14 0-.25-.11-.25-.25l.03-.12.9-1.63h7.45c.75 0 1.41-.41 1.75-1.03l3.58-6.49c.08-.14.12-.31.12-.48 0-.55-.45-1-1-1H5.21l-.94-2H1zm16 16c-1.1 0-1.99.9-1.99 2s.89 2 1.99 2 2-.9 2-2-.9-2-2-2z"/>
+        </svg>
+        <p>Next, select a collection to display products</p>
+      </div>
+    {% endif %}
+  </div>
+</infinite-scroll-products-{{ ai_gen_id }}>
+
+<script>
+  (function() {
+    class InfiniteScrollProducts{{ ai_gen_id }} extends HTMLElement {
+      constructor() {
+        super();
+        this.wrapper = this.querySelector('.ai-infinite-scroll-wrapper-{{ ai_gen_id }}');
+        this.track = this.querySelector('.ai-infinite-scroll-track-{{ ai_gen_id }}');
+        this.leftBtn = this.querySelector('.ai-scroll-left-{{ ai_gen_id }}');
+        this.rightBtn = this.querySelector('.ai-scroll-right-{{ ai_gen_id }}');
+        
+        this.isDragging = false;
+        this.startX = 0;
+        this.scrollLeft = 0;
+        this.velocity = 0;
+        this.animationId = null;
+      }
+
+      connectedCallback() {
+        if (!this.track) return;
+
+        const autoScroll = this.dataset.autoScroll === 'true';
+        const pauseOnHover = this.dataset.pauseOnHover === 'true';
+
+        if (autoScroll) {
+          this.track.classList.add('ai-scrolling-{{ ai_gen_id }}');
+        }
+
+        if (pauseOnHover && autoScroll) {
+          this.wrapper.addEventListener('mouseenter', () => {
+            this.track.classList.add('ai-paused-{{ ai_gen_id }}');
+          });
+          this.wrapper.addEventListener('mouseleave', () => {
+            this.track.classList.remove('ai-paused-{{ ai_gen_id }}');
+          });
+        }
+
+        this.wrapper.addEventListener('mousedown', this.handleDragStart.bind(this));
+        this.wrapper.addEventListener('mousemove', this.handleDragMove.bind(this));
+        this.wrapper.addEventListener('mouseup', this.handleDragEnd.bind(this));
+        this.wrapper.addEventListener('mouseleave', this.handleDragEnd.bind(this));
+
+        this.wrapper.addEventListener('touchstart', this.handleTouchStart.bind(this), { passive: true });
+        this.wrapper.addEventListener('touchmove', this.handleTouchMove.bind(this), { passive: false });
+        this.wrapper.addEventListener('touchend', this.handleTouchEnd.bind(this));
+
+        if (this.leftBtn) {
+          this.leftBtn.addEventListener('click', () => this.scroll(-300));
+        }
+        if (this.rightBtn) {
+          this.rightBtn.addEventListener('click', () => this.scroll(300));
+        }
+      }
+
+      handleDragStart(e) {
+        this.isDragging = true;
+        this.startX = e.pageX - this.wrapper.offsetLeft;
+        this.scrollLeft = this.wrapper.scrollLeft;
+        this.velocity = 0;
+        this.track.classList.add('ai-paused-{{ ai_gen_id }}');
+      }
+
+      handleDragMove(e) {
+        if (!this.isDragging) return;
+        e.preventDefault();
+        const x = e.pageX - this.wrapper.offsetLeft;
+        const walk = (x - this.startX) * 2;
+        this.wrapper.scrollLeft = this.scrollLeft - walk;
+        this.velocity = walk;
+      }
+
+      handleDragEnd() {
+        if (!this.isDragging) return;
+        this.isDragging = false;
+        this.applyMomentum();
+        
+        setTimeout(() => {
+          if (this.dataset.autoScroll === 'true') {
+            this.track.classList.remove('ai-paused-{{ ai_gen_id }}');
+          }
+        }, 500);
+      }
+
+      handleTouchStart(e) {
+        this.startX = e.touches[0].pageX;
+        this.scrollLeft = this.wrapper.scrollLeft;
+        this.track.classList.add('ai-paused-{{ ai_gen_id }}');
+      }
+
+      handleTouchMove(e) {
+        const x = e.touches[0].pageX;
+        const walk = (this.startX - x) * 1.5;
+        this.wrapper.scrollLeft = this.scrollLeft + walk;
+      }
+
+      handleTouchEnd() {
+        setTimeout(() => {
+          if (this.dataset.autoScroll === 'true') {
+            this.track.classList.remove('ai-paused-{{ ai_gen_id }}');
+          }
+        }, 500);
+      }
+
+      applyMomentum() {
+        if (Math.abs(this.velocity) < 0.5) return;
+        
+        this.velocity *= 0.95;
+        this.wrapper.scrollLeft -= this.velocity;
+        
+        this.animationId = requestAnimationFrame(() => this.applyMomentum());
+      }
+
+      scroll(distance) {
+        this.wrapper.scrollBy({
+          left: distance,
+          behavior: 'smooth'
+        });
+      }
+
+      disconnectedCallback() {
+        if (this.animationId) {
+          cancelAnimationFrame(this.animationId);
+        }
+      }
+    }
+
+    customElements.define('infinite-scroll-products-{{ ai_gen_id }}', InfiniteScrollProducts{{ ai_gen_id }});
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "Infinite scroll products",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Content"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Featured collection"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "subheading",
+      "label": "Subheading",
+      "default": "Discover our handcrafted embroidery"
+    },
+    {
+      "type": "select",
+      "id": "heading_alignment",
+      "label": "Heading alignment",
+      "options": [
+        {
+          "value": "left",
+          "label": "Left"
+        },
+        {
+          "value": "center",
+          "label": "Center"
+        },
+        {
+          "value": "right",
+          "label": "Right"
+        }
+      ],
+      "default": "center"
+    },
+    {
+      "type": "collection",
+      "id": "collection",
+      "label": "Collection"
+    },
+    {
+      "type": "range",
+      "id": "product_limit",
+      "label": "Products to show",
+      "min": 4,
+      "max": 24,
+      "step": 2,
+      "default": 12
+    },
+    {
+      "type": "header",
+      "content": "Scroll behavior"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_auto_scroll",
+      "label": "Enable auto scroll",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "scroll_speed",
+      "label": "Scroll speed",
+      "min": 10,
+      "max": 60,
+      "step": 5,
+      "unit": "s",
+      "default": 30,
+      "info": "Lower is faster"
+    },
+    {
+      "type": "checkbox",
+      "id": "pause_on_hover",
+      "label": "Pause on hover",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_arrows",
+      "label": "Show navigation arrows",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "range",
+      "id": "desktop_width_percent",
+      "label": "Desktop width",
+      "min": 50,
+      "max": 100,
+      "step": 5,
+      "unit": "%",
+      "default": 100
+    },
+    {
+      "type": "range",
+      "id": "section_padding",
+      "label": "Section padding",
+      "min": 0,
+      "max": 80,
+      "step": 5,
+      "unit": "px",
+      "default": 40
+    },
+    {
+      "type": "range",
+      "id": "card_width",
+      "label": "Card width (desktop)",
+      "min": 200,
+      "max": 400,
+      "step": 10,
+      "unit": "px",
+      "default": 280
+    },
+    {
+      "type": "range",
+      "id": "card_width_mobile",
+      "label": "Card width (mobile)",
+      "min": 150,
+      "max": 300,
+      "step": 10,
+      "unit": "px",
+      "default": 220
+    },
+    {
+      "type": "range",
+      "id": "card_gap",
+      "label": "Gap between cards",
+      "min": 10,
+      "max": 40,
+      "step": 5,
+      "unit": "px",
+      "default": 20
+    },
+    {
+      "type": "range",
+      "id": "card_padding",
+      "label": "Card padding",
+      "min": 10,
+      "max": 30,
+      "step": 2,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "card_border_radius",
+      "label": "Card border radius",
+      "min": 0,
+      "max": 20,
+      "step": 2,
+      "unit": "px",
+      "default": 8
+    },
+    {
+      "type": "range",
+      "id": "image_aspect_ratio",
+      "label": "Image aspect ratio",
+      "min": 75,
+      "max": 150,
+      "step": 5,
+      "unit": "%",
+      "default": 100,
+      "info": "100% = square, 75% = landscape, 125% = portrait"
+    },
+    {
+      "type": "header",
+      "content": "Colors"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Background",
+      "default": "#fffdf7"
+    },
+    {
+      "type": "color",
+      "id": "card_background",
+      "label": "Card background",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "heading_color",
+      "label": "Heading",
+      "default": "#1c1c1c"
+    },
+    {
+      "type": "color",
+      "id": "subheading_color",
+      "label": "Subheading",
+      "default": "#2c2c2c"
+    },
+    {
+      "type": "color",
+      "id": "product_title_color",
+      "label": "Product title",
+      "default": "#1c1c1c"
+    },
+    {
+      "type": "color",
+      "id": "product_price_color",
+      "label": "Product price",
+      "default": "#8b6914"
+    },
+    {
+      "type": "color",
+      "id": "compare_price_color",
+      "label": "Compare price",
+      "default": "#2c2c2c"
+    },
+    {
+      "type": "color",
+      "id": "arrow_background",
+      "label": "Arrow background",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "arrow_hover_background",
+      "label": "Arrow hover background",
+      "default": "#8b6914"
+    },
+    {
+      "type": "color",
+      "id": "arrow_color",
+      "label": "Arrow icon",
+      "default": "#1c1c1c"
+    },
+    {
+      "type": "header",
+      "content": "Typography"
+    },
+    {
+      "type": "range",
+      "id": "heading_size",
+      "label": "Heading size",
+      "min": 20,
+      "max": 48,
+      "step": 2,
+      "unit": "px",
+      "default": 36
+    },
+    {
+      "type": "range",
+      "id": "subheading_size",
+      "label": "Subheading size",
+      "min": 12,
+      "max": 24,
+      "step": 1,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "product_title_size",
+      "label": "Product title size",
+      "min": 12,
+      "max": 20,
+      "step": 1,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "product_price_size",
+      "label": "Product price size",
+      "min": 12,
+      "max": 24,
+      "step": 1,
+      "unit": "px",
+      "default": 16
+    }
+  ],
+  "presets": [
+    {
+      "name": "Infinite scroll products"
+    }
+  ]
+}
+{% endschema %}

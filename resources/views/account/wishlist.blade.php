@@ -1,0 +1,1 @@
+@extends('layouts.store',['title'=>'Wishlist | RSG']) @section('content')<section class="page-head"><h1>My Wishlist</h1></section><section class="merch"><div class="product-grid">@forelse($items as $item)<x-product-card :product="$item->product"/>@empty<p>Your wishlist is empty.</p>@endforelse</div></section>@endsection

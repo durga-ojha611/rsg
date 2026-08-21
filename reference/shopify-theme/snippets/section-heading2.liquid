@@ -1,0 +1,65 @@
+{%- if section.settings.title != blank -%}
+<div class="rsg-heading-wrap">
+    <h3 class="rsg-featured-heading">
+        <span>{{ section.settings.title }}</span>
+    </h3>
+
+    <div class="rsg-heading-divider">
+        <span></span>
+        <i>✦</i>
+        <span></span>
+    </div>
+</div>
+<style>
+    /* Featured Products Heading */
+.rsg-heading-wrap{
+    text-align:center;
+    margin-bottom:20px;
+}
+
+.rsg-featured-heading{
+    margin:0;
+    padding:0;
+    font-family: "Cormorant Garamond", serif;
+    font-size:38px;
+    font-weight:600;
+    letter-spacing:1px;
+    line-height:1.1;
+    text-transform:uppercase;
+}
+
+.rsg-featured-heading span{
+    background: linear-gradient(
+        90deg,
+        #b78a3d 0%,
+        #c9a35b 20%,
+        #c9a35b 45%,
+        #222 45%,
+        #222 100%
+    );
+    -webkit-background-clip:text;
+    -webkit-text-fill-color:transparent;
+    background-clip:text;
+}
+
+.rsg-heading-divider{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:12px;
+    margin-top:12px;
+}
+
+.rsg-heading-divider span{
+    width:90px;
+    height:1px;
+    background:#d5b071;
+}
+
+.rsg-heading-divider i{
+    font-style:normal;
+    color:#c39a52;
+    font-size:14px;
+}
+</style>
+{%- endif -%}

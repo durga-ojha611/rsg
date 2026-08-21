@@ -1,0 +1,403 @@
+<section class="why-choose-us-section">
+  <div class="page-width">
+
+{% if section.settings.heading != blank %}
+<div class="rsg-section-title">
+    <span class="line"></span>
+    <span class="dot">•</span>
+
+    <h2 class="why-heading">
+        {{ section.settings.heading }}
+    </h2>
+
+    <span class="dot">•</span>
+    <span class="line"></span>
+</div>
+{% endif %}
+
+    {% if section.settings.subheading != blank %}
+      <div class="why-subheading">
+        {{ section.settings.subheading }}
+      </div>
+    {% endif %}
+
+<div class="why-grid">
+  {% for block in section.blocks %}
+    <div class="why-card" {{ block.shopify_attributes }}>
+
+      {% if block.settings.icon != blank %}
+        <div class="why-icon">
+          <img
+            src="{{ block.settings.icon | image_url: width: 220 }}"
+            alt="{{ block.settings.title }}"
+            loading="lazy">
+        </div>
+      {% endif %}
+
+      <h3 class="why-title">
+        {{ block.settings.title }}
+      </h3>
+
+      <div class="why-description">
+        {{ block.settings.description }}
+      </div>
+
+    </div>
+  {% endfor %}
+</div>
+
+  </div>
+</section>
+
+<style>
+.why-choose-us-section{
+  padding:50px 10px;
+  background:#f9f9f9;
+}
+
+.rsg-section-title{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:20px;
+    margin-bottom:20px;
+    width:100%;
+}
+
+.rsg-section-title .line{
+    flex:1;
+    max-width:320px;
+    height:2px;
+    background:#e7ddcf;
+}
+
+.rsg-section-title .dot{
+    color:#c7a76a;
+    font-size:18px;
+    line-height:1;
+}
+
+.why-heading{
+    margin:0;
+    padding:0;
+    font-family: "Cormorant Garamond", serif;
+    font-size:32px;
+    font-weight:600;
+    letter-spacing:1px;
+    text-transform:uppercase;
+    color:#1d1d1d;
+    line-height:0.8em;
+}
+@media(max-width:768px){
+
+    .rsg-section-title{
+        gap:10px;
+    }
+
+    .rsg-section-title .line{
+        max-width:60px;
+    }
+
+    .why-heading{
+        font-size:24px;
+    }
+}
+
+.why-subheading{
+  text-align:center;
+  font-size:{{ section.settings.subheading_size_desktop }}px;
+  color:{{ section.settings.subheading_color }};
+  margin-bottom:30px;
+}
+
+.why-card{
+  background:{{ section.settings.card_bg }};
+  border:1px solid {{ section.settings.border_color }};
+  border-radius:14px;
+  padding:15px 10px;
+  text-align:center;
+  transition:.3s ease;
+}
+.why-card:hover{
+  transform:translateY(-5px);
+  box-shadow:0 10px 25px rgba(0,0,0,.08);
+}
+.why-icon img{
+  width:{{ section.settings.icon_size_desktop }}px;
+  height:{{ section.settings.icon_size_desktop }}px;
+  border-radius:20px;
+  margin-bottom:15px;
+}
+
+.why-title{
+  font-size:{{ section.settings.card_title_size_desktop }}px;
+  color:{{ section.settings.card_title_color }};
+}
+
+.why-description{
+  font-size:{{ section.settings.card_text_size_desktop }}px;
+  color:{{ section.settings.card_text_color }};
+  line-height:1.8;
+}
+
+@media(max-width:749px){
+
+  .why-heading{
+    font-size:{{ section.settings.heading_size_mobile }}px;
+  }
+
+  .why-subheading{
+    font-size:{{ section.settings.subheading_size_mobile }}px;
+  }
+
+  .why-title{
+    font-size:{{ section.settings.card_title_size_mobile }}px;
+  }
+
+  .why-description{
+    font-size:{{ section.settings.card_text_size_mobile }}px;
+  }
+
+  .why-icon img{
+    width:{{ section.settings.icon_size_mobile }}px;
+    height:{{ section.settings.icon_size_mobile }}px;
+  }
+}
+.why-grid{
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:15px;
+  align-items:stretch;
+}
+
+.why-card{
+  width:100%;
+  box-sizing:border-box;
+}
+@media(max-width:990px){
+  .why-grid{
+    grid-template-columns:repeat(2,1fr) !important;
+  }
+}
+
+@media(max-width:749px){
+  .why-grid{
+    grid-template-columns:1fr !important;
+  }
+}
+</style>
+
+{% schema %}
+{
+  "name": "Why Choose Us",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Why Choose RSG International Embroidery?"
+    },
+    {
+      "type": "text",
+      "id": "subheading",
+      "label": "Subheading",
+      "default": "Discover the artistry and heritage woven into every piece"
+    },
+    {
+  "type": "header",
+  "content": "Typography"
+},
+{
+  "type": "range",
+  "id": "heading_size_desktop",
+  "label": "Heading Size Desktop",
+  "min": 20,
+  "max": 80,
+  "step": 2,
+  "unit": "px",
+  "default": 48
+},
+{
+  "type": "range",
+  "id": "heading_size_mobile",
+  "label": "Heading Size Mobile",
+  "min": 16,
+  "max": 50,
+  "step": 2,
+  "unit": "px",
+  "default": 30
+},
+{
+  "type": "range",
+  "id": "subheading_size_desktop",
+  "label": "Subheading Size Desktop",
+  "min": 12,
+  "max": 40,
+  "step": 1,
+  "unit": "px",
+  "default": 20
+},
+{
+  "type": "range",
+  "id": "subheading_size_mobile",
+  "label": "Subheading Size Mobile",
+  "min": 10,
+  "max": 30,
+  "step": 1,
+  "unit": "px",
+  "default": 16
+},
+{
+  "type": "range",
+  "id": "card_title_size_desktop",
+  "label": "Card Title Desktop",
+  "min": 14,
+  "max": 40,
+  "step": 1,
+  "unit": "px",
+  "default": 22
+},
+{
+  "type": "range",
+  "id": "card_title_size_mobile",
+  "label": "Card Title Mobile",
+  "min": 12,
+  "max": 30,
+  "step": 1,
+  "unit": "px",
+  "default": 18
+},
+{
+  "type": "range",
+  "id": "card_text_size_desktop",
+  "label": "Card Text Desktop",
+  "min": 12,
+  "max": 24,
+  "step": 1,
+  "unit": "px",
+  "default": 17
+},
+{
+  "type": "range",
+  "id": "card_text_size_mobile",
+  "label": "Card Text Mobile",
+  "min": 10,
+  "max": 20,
+  "step": 1,
+  "unit": "px",
+  "default": 15
+},
+{
+  "type": "range",
+  "id": "icon_size_desktop",
+  "label": "Icon Size Desktop",
+  "min": 20,
+  "max": 420,
+  "step": 5,
+  "unit": "px",
+  "default": 60
+},
+{
+  "type": "range",
+  "id": "icon_size_mobile",
+  "label": "Icon Size Mobile",
+  "min": 20,
+  "max": 80,
+  "step": 5,
+  "unit": "px",
+  "default": 50
+},
+{
+  "type": "header",
+  "content": "Colors"
+},
+{
+  "type": "color",
+  "id": "section_bg",
+  "label": "Section Background",
+  "default": "#f8f5ef"
+},
+{
+  "type": "color",
+  "id": "card_bg",
+  "label": "Card Background",
+  "default": "#faf7f2"
+},
+{
+  "type": "color",
+  "id": "border_color",
+  "label": "Border Color",
+  "default": "#e5d8c8"
+},
+{
+  "type": "color",
+  "id": "heading_color",
+  "label": "Heading Color",
+  "default": "#171717"
+},
+{
+  "type": "color",
+  "id": "subheading_color",
+  "label": "Subheading Color",
+  "default": "#404040"
+},
+{
+  "type": "color",
+  "id": "card_title_color",
+  "label": "Card Title Color",
+  "default": "#171717"
+},
+{
+  "type": "color",
+  "id": "card_text_color",
+  "label": "Card Text Color",
+  "default": "#525252"
+}
+  ],
+  "blocks": [
+    {
+      "type": "feature",
+      "name": "Feature Card",
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "icon",
+          "label": "Icon"
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Title",
+          "default": "100% Handcrafted"
+        },
+        {
+          "type": "richtext",
+          "id": "description",
+          "label": "Description",
+          "default": "<p>Every piece is meticulously crafted by skilled artisans.</p>"
+        }
+      ]
+    }
+  ],
+  "max_blocks": 8,
+  "presets": [
+    {
+      "name": "Why Choose Us",
+      "blocks": [
+        {
+          "type": "feature"
+        },
+        {
+          "type": "feature"
+        },
+        {
+          "type": "feature"
+        },
+        {
+          "type": "feature"
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

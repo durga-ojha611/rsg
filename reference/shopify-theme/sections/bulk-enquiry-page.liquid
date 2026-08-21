@@ -1,0 +1,202 @@
+<div class="bulk-hero">
+
+<div class="page-width">
+
+<div class="bulk-grid">
+
+<div class="bulk-left">
+
+<div class="breadcrumb">
+Home > Bulk Order Enquiries
+</div>
+
+<h1 class="bulk-heading">
+<span>{{ section.settings.gold_word }}</span>
+{{ section.settings.black_text }}
+</h1>
+
+<div class="title-divider">
+<span></span>
+✦
+<span></span>
+</div>
+
+<div class="bulk-description">
+{{ section.settings.description }}
+</div>
+
+<div class="bulk-icons">
+
+<div class="bulk-item">
+<div class="icon">🏆</div>
+<p>Premium Quality</p>
+</div>
+
+<div class="bulk-item">
+<div class="icon">✏️</div>
+<p>Custom Designs</p>
+</div>
+
+<div class="bulk-item">
+<div class="icon">₹</div>
+<p>Competitive Pricing</p>
+</div>
+
+<div class="bulk-item">
+<div class="icon">🚚</div>
+<p>On-time Delivery</p>
+</div>
+
+</div>
+
+</div>
+
+<div class="bulk-right">
+
+{% if section.settings.hero_image != blank %}
+<img
+src="{{ section.settings.hero_image | image_url: width:1800 }}"
+alt=""
+>
+{% endif %}
+
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+
+<style>
+
+.bulk-hero{
+padding:70px 0;
+background:#faf8f5;
+}
+
+.bulk-grid{
+display:grid;
+grid-template-columns:1fr 1fr;
+gap:60px;
+align-items:center;
+}
+
+.bulk-heading{
+font-size:68px;
+font-family:"Cormorant Garamond",serif;
+line-height:1;
+margin-bottom:20px;
+}
+
+.bulk-heading span{
+color:#c79a43;
+}
+
+.breadcrumb{
+font-size:14px;
+margin-bottom:25px;
+color:#777;
+}
+
+.bulk-description{
+font-size:16px;
+line-height:1.8;
+margin-top:25px;
+color:#555;
+max-width:600px;
+}
+
+.title-divider{
+display:flex;
+align-items:center;
+gap:15px;
+color:#c79a43;
+margin-top:20px;
+}
+
+.title-divider span{
+width:100px;
+height:1px;
+background:#c79a43;
+}
+
+.bulk-icons{
+display:flex;
+gap:30px;
+margin-top:35px;
+flex-wrap:wrap;
+}
+
+.bulk-item{
+text-align:center;
+width:110px;
+}
+
+.icon{
+font-size:28px;
+margin-bottom:10px;
+}
+
+.bulk-right img{
+width:100%;
+border-radius:15px;
+display:block;
+}
+
+@media(max-width:768px){
+
+.bulk-grid{
+grid-template-columns:1fr;
+gap:30px;
+}
+
+.bulk-heading{
+font-size:42px;
+}
+
+.bulk-icons{
+justify-content:center;
+}
+
+}
+
+</style>
+
+
+{% schema %}
+{
+"name":"Bulk Hero",
+"settings":[
+{
+"type":"text",
+"id":"gold_word",
+"label":"Gold Heading",
+"default":"BULK"
+},
+{
+"type":"text",
+"id":"black_text",
+"label":"Black Heading",
+"default":"ORDER ENQUIRIES"
+},
+{
+"type":"textarea",
+"id":"description",
+"label":"Description",
+"default":"Planning a large order? We are here to help with premium customized products tailored to your needs."
+},
+{
+"type":"image_picker",
+"id":"hero_image",
+"label":"Hero Image"
+}
+],
+"presets":[
+{
+"name":"Bulk Hero"
+}
+]
+}
+{% endschema %}
