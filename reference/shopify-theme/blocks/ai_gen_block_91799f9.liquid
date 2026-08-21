@@ -1,0 +1,678 @@
+
+{% assign ai_gen_id = block.id | replace: '_', '' | downcase %}
+
+{% style %}
+  .ai-why-choose-us-{{ ai_gen_id }} {
+    display: block;
+    width: {{ block.settings.desktop_width_percent }}%;
+    max-width: 100%;
+    padding: {{ block.settings.section_padding_top }}px 20px {{ block.settings.section_padding_bottom }}px;
+    background-color: #f9f9f9;
+  }
+
+  .ai-why-choose-us__container-{{ ai_gen_id }} {
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  .ai-why-choose-us__header-{{ ai_gen_id }} {
+    text-align: center;
+    margin-bottom: {{ block.settings.header_margin_bottom }}px;
+  }
+
+  .ai-why-choose-us__heading-{{ ai_gen_id }} {
+    font-size: {{ block.settings.heading_size }}px;
+    font-weight: {{ block.settings.heading_weight }};
+    color: {{ block.settings.heading_color }};
+    margin: 0 0 {{ block.settings.subheading_spacing }}px;
+    line-height: 1.3;
+  }
+
+  .ai-why-choose-us__subheading-{{ ai_gen_id }} {
+    font-size: {{ block.settings.subheading_size }}px;
+    color: {{ block.settings.subheading_color }};
+    margin: 0;
+    line-height: 1.6;
+    max-width: 700px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .ai-why-choose-us__grid-{{ ai_gen_id }} {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: {{ block.settings.card_gap }}px;
+    margin-top: {{ block.settings.grid_margin_top }}px;
+  }
+
+  @media (min-width: 768px) {
+    .ai-why-choose-us__grid-{{ ai_gen_id }} {
+      grid-template-columns: repeat(4, 1fr);
+    }
+  }
+
+  .ai-why-choose-us__card-{{ ai_gen_id }} {
+    background-color: {{ block.settings.card_background }};
+    border: {{ block.settings.card_border_width }}px solid {{ block.settings.card_border_color }};
+    border-radius: {{ block.settings.card_border_radius }}px;
+    padding: {{ block.settings.card_padding }}px;
+    text-align: center;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+  }
+
+  .ai-why-choose-us__card-{{ ai_gen_id }}:hover {
+    transform: translateY(-{{ block.settings.card_hover_lift }}px);
+    box-shadow: 0 {{ block.settings.card_hover_shadow }}px {{ block.settings.card_hover_shadow | times: 2 }}px rgba(139, 105, 20, 0.15);
+  }
+
+.ai-why-choose-us__icon-{{ ai_gen_id }} {
+  margin-bottom: {{ block.settings.icon_margin_bottom }}px;
+}
+
+.ai-why-choose-us__icon-{{ ai_gen_id }} img {
+  width: {{ block.settings.icon_size }}px;
+  height: {{ block.settings.icon_size }}px;
+  object-fit: contain;
+  display: block;
+  margin: 0 auto;
+}
+
+  .ai-why-choose-us__card-title-{{ ai_gen_id }} {
+    font-size: {{ block.settings.card_title_size }}px;
+    font-weight: {{ block.settings.card_title_weight }};
+    color: {{ block.settings.card_title_color }};
+    margin: 0 0 {{ block.settings.card_title_margin }}px;
+    line-height: 1.4;
+  }
+
+  .ai-why-choose-us__card-description-{{ ai_gen_id }} {
+    font-size: {{ block.settings.card_description_size }}px;
+    color: {{ block.settings.card_description_color }};
+    margin: 0;
+    line-height: 1.7;
+  }
+
+  @media (max-width: 767px) {
+    .ai-why-choose-us__heading-{{ ai_gen_id }} {
+      font-size: {{ block.settings.heading_size | times: 0.6 }}px;
+    }
+
+    .ai-why-choose-us__subheading-{{ ai_gen_id }} {
+      font-size: {{ block.settings.subheading_size | times: 0.9 }}px;
+    }
+
+    .ai-why-choose-us__card-title-{{ ai_gen_id }} {
+      font-size: {{ block.settings.card_title_size | times: 0.9 }}px;
+    }
+
+    .ai-why-choose-us__card-description-{{ ai_gen_id }} {
+      font-size: {{ block.settings.card_description_size | times: 0.9 }}px;
+    }
+
+    .ai-why-choose-us__icon-{{ ai_gen_id }} {
+      font-size: {{ block.settings.icon_size | times: 0.8 }}px;
+    }
+  }
+
+  .why-grid{
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:30px;
+  align-items:stretch;
+}
+
+.why-card{
+  width:100%;
+  box-sizing:border-box;
+}
+@media(max-width:990px){
+  .why-grid{
+    grid-template-columns:repeat(2,1fr);
+  }
+}
+
+@media(max-width:749px){
+  .why-grid{
+    grid-template-columns:1fr;
+  }
+}
+{% endstyle %}
+
+<why-choose-us-{{ ai_gen_id }} class="ai-why-choose-us-{{ ai_gen_id }}" {{ block.shopify_attributes }}>
+  <div class="ai-why-choose-us__container-{{ ai_gen_id }}">
+    <div class="ai-why-choose-us__header-{{ ai_gen_id }}">
+      {% if block.settings.heading != blank %}
+        <h2 class="ai-why-choose-us__heading-{{ ai_gen_id }}">{{ block.settings.heading }}</h2>
+      {% endif %}
+      {% if block.settings.subheading != blank %}
+        <div class="ai-why-choose-us__subheading-{{ ai_gen_id }}">{{ block.settings.subheading }}</div>
+      {% endif %}
+    </div>
+
+    <div class="ai-why-choose-us__grid-{{ ai_gen_id }}">
+      {% if block.settings.card_1_enabled %}
+        <div class="ai-why-choose-us__card-{{ ai_gen_id }}">
+          {% if block.settings.card_1_icon != blank %}
+            <div class="ai-why-choose-us__icon-{{ ai_gen_id }}">
+              {{
+                block.settings.card_1_icon
+                | image_url: width: 200
+                | image_tag:
+                  loading: 'lazy',
+                  alt: block.settings.card_1_title
+              }}
+            </div>
+          {% endif %}
+          {% if block.settings.card_1_title != blank %}
+            <h3 class="ai-why-choose-us__card-title-{{ ai_gen_id }}">{{ block.settings.card_1_title }}</h3>
+          {% endif %}
+          {% if block.settings.card_1_description != blank %}
+            <div class="ai-why-choose-us__card-description-{{ ai_gen_id }}">{{ block.settings.card_1_description }}</div>
+          {% endif %}
+        </div>
+      {% endif %}
+
+      {% if block.settings.card_2_enabled %}
+        <div class="ai-why-choose-us__card-{{ ai_gen_id }}">
+          {% if block.settings.card_2_icon != blank %}
+            <div class="ai-why-choose-us__icon-{{ ai_gen_id }}">
+              {{
+                block.settings.card_2_icon
+                | image_url: width: 200
+                | image_tag:
+                  loading: 'lazy',
+                  alt: block.settings.card_2_title
+              }}
+            </div>
+          {% endif %}
+          {% if block.settings.card_2_title != blank %}
+            <h3 class="ai-why-choose-us__card-title-{{ ai_gen_id }}">{{ block.settings.card_2_title }}</h3>
+          {% endif %}
+          {% if block.settings.card_2_description != blank %}
+            <div class="ai-why-choose-us__card-description-{{ ai_gen_id }}">{{ block.settings.card_2_description }}</div>
+          {% endif %}
+        </div>
+      {% endif %}
+
+      {% if block.settings.card_3_enabled %}
+        <div class="ai-why-choose-us__card-{{ ai_gen_id }}">
+          {% if block.settings.card_3_icon != blank %}
+            <div class="ai-why-choose-us__icon-{{ ai_gen_id }}">
+              {{
+                block.settings.card_3_icon
+                | image_url: width: 200
+                | image_tag:
+                  loading: 'lazy',
+                  alt: block.settings.card_3_title
+              }}
+            </div>
+          {% endif %}
+          {% if block.settings.card_3_title != blank %}
+            <h3 class="ai-why-choose-us__card-title-{{ ai_gen_id }}">{{ block.settings.card_3_title }}</h3>
+          {% endif %}
+          {% if block.settings.card_3_description != blank %}
+            <div class="ai-why-choose-us__card-description-{{ ai_gen_id }}">{{ block.settings.card_3_description }}</div>
+          {% endif %}
+        </div>
+      {% endif %}
+
+      {% if block.settings.card_4_enabled %}
+        <div class="ai-why-choose-us__card-{{ ai_gen_id }}">
+          {% if block.settings.card_4_icon != blank %}
+            <div class="ai-why-choose-us__icon-{{ ai_gen_id }}">
+              {{
+                block.settings.card_4_icon
+                | image_url: width: 200
+                | image_tag:
+                  loading: 'lazy',
+                  alt: block.settings.card_4_title
+              }}
+            </div>
+          {% endif %}
+          {% if block.settings.card_4_title != blank %}
+            <h3 class="ai-why-choose-us__card-title-{{ ai_gen_id }}">{{ block.settings.card_4_title }}</h3>
+          {% endif %}
+          {% if block.settings.card_4_description != blank %}
+            <div class="ai-why-choose-us__card-description-{{ ai_gen_id }}">{{ block.settings.card_4_description }}</div>
+          {% endif %}
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</why-choose-us-{{ ai_gen_id }}>
+
+<script>
+  (function() {
+    class WhyChooseUs{{ ai_gen_id }} extends HTMLElement {
+      constructor() {
+        super();
+      }
+
+      connectedCallback() {
+        this.cards = this.querySelectorAll('.ai-why-choose-us__card-{{ ai_gen_id }}');
+        this.setupAccessibility();
+      }
+
+      setupAccessibility() {
+        this.cards.forEach((card) => {
+          card.setAttribute('role', 'article');
+        });
+      }
+    }
+
+    customElements.define('why-choose-us-{{ ai_gen_id }}', WhyChooseUs{{ ai_gen_id }});
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "Why choose us",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Section settings"
+    },
+    {
+      "type": "range",
+      "id": "desktop_width_percent",
+      "label": "Desktop width",
+      "min": 50,
+      "max": 100,
+      "step": 5,
+      "unit": "%",
+      "default": 100
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Background color",
+      "default": "#fffdf7"
+    },
+    {
+      "type": "range",
+      "id": "section_padding_top",
+      "label": "Padding top",
+      "min": 0,
+      "max": 100,
+      "step": 5,
+      "unit": "px",
+      "default": 60
+    },
+    {
+      "type": "range",
+      "id": "section_padding_bottom",
+      "label": "Padding bottom",
+      "min": 0,
+      "max": 100,
+      "step": 5,
+      "unit": "px",
+      "default": 60
+    },
+    {
+      "type": "header",
+      "content": "Heading"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Why Choose RSG International Embroidery?"
+    },
+    {
+      "type": "range",
+      "id": "heading_size",
+      "label": "Heading size",
+      "min": 20,
+      "max": 60,
+      "step": 2,
+      "unit": "px",
+      "default": 36
+    },
+    {
+      "type": "select",
+      "id": "heading_weight",
+      "label": "Heading weight",
+      "options": [
+        { "value": "400", "label": "Normal" },
+        { "value": "500", "label": "Medium" },
+        { "value": "600", "label": "Semi bold" },
+        { "value": "700", "label": "Bold" }
+      ],
+      "default": "600"
+    },
+    {
+      "type": "color",
+      "id": "heading_color",
+      "label": "Heading color",
+      "default": "#1c1c1c"
+    },
+    {
+      "type": "range",
+      "id": "subheading_spacing",
+      "label": "Spacing below heading",
+      "min": 5,
+      "max": 40,
+      "step": 5,
+      "unit": "px",
+      "default": 15
+    },
+    {
+      "type": "header",
+      "content": "Subheading"
+    },
+    {
+      "type": "richtext",
+      "id": "subheading",
+      "label": "Subheading",
+      "default": "<p>Discover the artistry and heritage woven into every piece</p>"
+    },
+    {
+      "type": "range",
+      "id": "subheading_size",
+      "label": "Subheading size",
+      "min": 12,
+      "max": 24,
+      "step": 1,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "color",
+      "id": "subheading_color",
+      "label": "Subheading color",
+      "default": "#2c2c2c"
+    },
+    {
+      "type": "range",
+      "id": "header_margin_bottom",
+      "label": "Header margin bottom",
+      "min": 20,
+      "max": 80,
+      "step": 5,
+      "unit": "px",
+      "default": 40
+    },
+    {
+      "type": "header",
+      "content": "Grid layout"
+    },
+    {
+      "type": "range",
+      "id": "grid_margin_top",
+      "label": "Grid margin top",
+      "min": 0,
+      "max": 60,
+      "step": 5,
+      "unit": "px",
+      "default": 20
+    },
+    {
+      "type": "range",
+      "id": "card_gap",
+      "label": "Gap between cards",
+      "min": 10,
+      "max": 50,
+      "step": 5,
+      "unit": "px",
+      "default": 25
+    },
+    {
+      "type": "header",
+      "content": "Card style"
+    },
+    {
+      "type": "color",
+      "id": "card_background",
+      "label": "Card background",
+      "default": "#FDF8F2"
+    },
+    {
+      "type": "color",
+      "id": "card_border_color",
+      "label": "Card border color",
+      "default": "#e8dcc8"
+    },
+    {
+      "type": "range",
+      "id": "card_border_width",
+      "label": "Card border width",
+      "min": 0,
+      "max": 5,
+      "step": 1,
+      "unit": "px",
+      "default": 1
+    },
+    {
+      "type": "range",
+      "id": "card_border_radius",
+      "label": "Card border radius",
+      "min": 0,
+      "max": 30,
+      "step": 2,
+      "unit": "px",
+      "default": 12
+    },
+    {
+      "type": "range",
+      "id": "card_padding",
+      "label": "Card padding",
+      "min": 15,
+      "max": 50,
+      "step": 5,
+      "unit": "px",
+      "default": 30
+    },
+    {
+      "type": "range",
+      "id": "card_hover_lift",
+      "label": "Hover lift distance",
+      "min": 0,
+      "max": 15,
+      "step": 1,
+      "unit": "px",
+      "default": 5
+    },
+    {
+      "type": "range",
+      "id": "card_hover_shadow",
+      "label": "Hover shadow size",
+      "min": 5,
+      "max": 30,
+      "step": 5,
+      "unit": "px",
+      "default": 15
+    },
+    {
+      "type": "header",
+      "content": "Card content"
+    },
+    {
+      "type": "range",
+      "id": "icon_size",
+      "label": "Icon size",
+      "min": 30,
+      "max": 80,
+      "step": 5,
+      "unit": "px",
+      "default": 50
+    },
+    {
+      "type": "range",
+      "id": "icon_margin_bottom",
+      "label": "Icon margin bottom",
+      "min": 10,
+      "max": 40,
+      "step": 5,
+      "unit": "px",
+      "default": 20
+    },
+    {
+      "type": "range",
+      "id": "card_title_size",
+      "label": "Card title size",
+      "min": 14,
+      "max": 28,
+      "step": 1,
+      "unit": "px",
+      "default": 18
+    },
+    {
+      "type": "select",
+      "id": "card_title_weight",
+      "label": "Card title weight",
+      "options": [
+        { "value": "400", "label": "Normal" },
+        { "value": "500", "label": "Medium" },
+        { "value": "600", "label": "Semi bold" },
+        { "value": "700", "label": "Bold" }
+      ],
+      "default": "600"
+    },
+    {
+      "type": "color",
+      "id": "card_title_color",
+      "label": "Card title color",
+      "default": "#1c1c1c"
+    },
+    {
+      "type": "range",
+      "id": "card_title_margin",
+      "label": "Card title margin bottom",
+      "min": 5,
+      "max": 30,
+      "step": 5,
+      "unit": "px",
+      "default": 10
+    },
+    {
+      "type": "range",
+      "id": "card_description_size",
+      "label": "Description size",
+      "min": 12,
+      "max": 20,
+      "step": 1,
+      "unit": "px",
+      "default": 14
+    },
+    {
+      "type": "color",
+      "id": "card_description_color",
+      "label": "Description color",
+      "default": "#2c2c2c"
+    },
+    {
+      "type": "header",
+      "content": "Card 1 - Handcrafted"
+    },
+    {
+      "type": "checkbox",
+      "id": "card_1_enabled",
+      "label": "Enable card 1",
+      "default": true
+    },
+    {
+      "type": "image_picker",
+      "id": "card_1_icon1",
+      "label": "Icon Image"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "card_1_title",
+      "label": "Title",
+      "default": "100% Handcrafted"
+    },
+    {
+      "type": "richtext",
+      "id": "card_1_description",
+      "label": "Description",
+      "default": "<p>Every piece is meticulously crafted by skilled artisans, preserving centuries-old embroidery traditions with passion and precision.</p>"
+    },
+    {
+      "type": "header",
+      "content": "Card 2 - Premium fabrics"
+    },
+    {
+      "type": "checkbox",
+      "id": "card_2_enabled",
+      "label": "Enable card 2",
+      "default": true
+    },
+    {
+      "type": "image_picker",
+      "id": "card_1_icon2",
+      "label": "Icon Image"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "card_2_title",
+      "label": "Title",
+      "default": "Premium Quality Fabrics"
+    },
+    {
+      "type": "richtext",
+      "id": "card_2_description",
+      "label": "Description",
+      "default": "<p>We use only the finest cotton and premium materials, ensuring exceptional comfort, durability, and a luxurious feel in every garment.</p>"
+    },
+    {
+      "type": "header",
+      "content": "Card 3 - Heritage"
+    },
+    {
+      "type": "checkbox",
+      "id": "card_3_enabled",
+      "label": "Enable card 3",
+      "default": true
+    },
+    {
+      "type": "image_picker",
+      "id": "card_1_icon3",
+      "label": "Icon Image"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "card_3_title",
+      "label": "Title",
+      "default": "Rooted in Indian Heritage"
+    },
+    {
+      "type": "richtext",
+      "id": "card_3_description",
+      "label": "Description",
+      "default": "<p>Our designs celebrate authentic Chikankari and traditional Indian embroidery, bringing timeless elegance and cultural richness to modern fashion.</p>"
+    },
+    {
+      "type": "header",
+      "content": "Card 4 - Worldwide shipping"
+    },
+    {
+      "type": "checkbox",
+      "id": "card_4_enabled",
+      "label": "Enable card 4",
+      "default": true
+    },
+    {
+      "type": "image_picker",
+      "id": "card_1_icon4",
+      "label": "Icon Image"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "card_4_title",
+      "label": "Title",
+      "default": "Shipped Across the Globe"
+    },
+    {
+      "type": "richtext",
+      "id": "card_4_description",
+      "label": "Description",
+      "default": "<p>We deliver our exquisite embroidery worldwide, bringing the beauty of Indian craftsmanship to customers in every corner of the globe.</p>"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Why choose us"
+    }
+  ]
+}
+{% endschema %}

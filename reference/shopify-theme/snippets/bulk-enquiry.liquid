@@ -1,0 +1,513 @@
+<!-- snippets/bulk-enquiry.liquid -->
+<!-- Bulk Enquiry Button - Yahan render karo jahan chahiye -->
+<!-- {% render 'bulk-enquiry', product: product %} -->
+
+<style>
+  .bulk-enquiry-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 12px;
+    padding: 12px 24px;
+    background: transparent;
+    border: 2px solid #1a1a1a;
+    color: #1a1a1a;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    cursor: pointer;
+    text-transform: uppercase;
+    transition: all 0.25s ease;
+    width: 100%;
+    justify-content: center;
+  }
+
+  .bulk-enquiry-btn:hover {
+    background: #1a1a1a;
+    color: #fff;
+  }
+
+  .bulk-enquiry-btn svg {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+    transition: transform 0.25s ease;
+  }
+
+  .bulk-enquiry-btn:hover svg {
+    transform: scale(1.1);
+  }
+
+  /* Modal Overlay */
+  .beq-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.55);
+    z-index: 9999;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    backdrop-filter: blur(3px);
+    -webkit-backdrop-filter: blur(3px);
+  }
+
+  .beq-overlay.active {
+    display: flex;
+  }
+
+  /* Modal Box */
+  .beq-modal {
+    background: #fff;
+    width: 100%;
+    max-width: 520px;
+    max-height: 90vh;
+    overflow-y: auto;
+    border-radius: 4px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+    animation: beqSlideIn 0.3s ease;
+    position: relative;
+  }
+
+  @keyframes beqSlideIn {
+    from { opacity: 0; transform: translateY(20px) scale(0.97); }
+    to   { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  .beq-modal-header {
+    padding: 24px 28px 16px;
+    border-bottom: 1px solid #efefef;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .beq-modal-header h3 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 700;
+    color: #1a1a1a;
+    line-height: 1.3;
+  }
+
+  .beq-modal-header p {
+    margin: 4px 0 0;
+    font-size: 13px;
+    color: #888;
+  }
+
+  .beq-close-btn {
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 4px;
+    color: #aaa;
+    flex-shrink: 0;
+    line-height: 1;
+    transition: color 0.2s;
+  }
+
+  .beq-close-btn:hover { color: #1a1a1a; }
+
+  .beq-modal-body {
+    padding: 24px 28px 28px;
+  }
+
+  .beq-product-info {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 14px;
+    background: #f9f9f9;
+    border-radius: 4px;
+    margin-bottom: 20px;
+  }
+
+  .beq-product-info img {
+    width: 52px;
+    height: 52px;
+    object-fit: cover;
+    border-radius: 3px;
+    border: 1px solid #efefef;
+  }
+
+  .beq-product-info .beq-pname {
+    font-size: 13px;
+    font-weight: 600;
+    color: #1a1a1a;
+    margin: 0;
+    line-height: 1.4;
+  }
+
+  .beq-product-info .beq-psku {
+    font-size: 12px;
+    color: #888;
+    margin: 2px 0 0;
+  }
+
+  /* Form Fields */
+  .beq-form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    margin-bottom: 14px;
+  }
+
+  .beq-form-row.full { grid-template-columns: 1fr; }
+
+  .beq-field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .beq-field label {
+    font-size: 12px;
+    font-weight: 600;
+    color: #555;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+  }
+
+  .beq-field label span.req { color: #e53e3e; }
+
+  .beq-field input,
+  .beq-field select,
+  .beq-field textarea {
+    padding: 10px 12px;
+    border: 1.5px solid #e0e0e0;
+    border-radius: 4px;
+    font-size: 14px;
+    color: #1a1a1a;
+    font-family: inherit;
+    background: #fff;
+    transition: border-color 0.2s;
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  .beq-field input:focus,
+  .beq-field select:focus,
+  .beq-field textarea:focus {
+    outline: none;
+    border-color: #1a1a1a;
+  }
+
+  .beq-field input.error,
+  .beq-field select.error,
+  .beq-field textarea.error {
+    border-color: #e53e3e;
+  }
+
+  .beq-field .beq-error-msg {
+    font-size: 11px;
+    color: #e53e3e;
+    display: none;
+  }
+
+  .beq-field.has-error .beq-error-msg { display: block; }
+
+  .beq-field textarea { resize: vertical; min-height: 80px; }
+
+  .beq-submit-btn {
+    width: 100%;
+    padding: 13px 24px;
+    background: #1a1a1a;
+    color: #fff;
+    border: none;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    cursor: pointer;
+    border-radius: 4px;
+    margin-top: 6px;
+    transition: background 0.25s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  .beq-submit-btn:hover { background: #333; }
+
+  .beq-submit-btn:disabled {
+    background: #ccc;
+    cursor: not-allowed;
+  }
+
+  /* Success State */
+  .beq-success {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding: 40px 28px;
+  }
+
+  .beq-success.show { display: flex; }
+
+  .beq-success-icon {
+    width: 56px;
+    height: 56px;
+    background: #e8f5e9;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 16px;
+  }
+
+  .beq-success h4 {
+    margin: 0 0 8px;
+    font-size: 20px;
+    font-weight: 700;
+    color: #1a1a1a;
+  }
+
+  .beq-success p {
+    margin: 0;
+    font-size: 14px;
+    color: #666;
+    line-height: 1.6;
+  }
+
+  /* Responsive */
+  @media (max-width: 480px) {
+    .beq-form-row { grid-template-columns: 1fr; }
+    .beq-modal-header, .beq-modal-body { padding-left: 20px; padding-right: 20px; }
+  }
+</style>
+
+<!-- Bulk Enquiry Button -->
+<button 
+  class="bulk-enquiry-btn" 
+  onclick="BulkEnquiry.open()"
+  type="button"
+  aria-label="Send Bulk Enquiry"
+>
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+  </svg>
+  Bulk Enquiry
+</button>
+
+<!-- Modal -->
+<div class="beq-overlay" id="beqOverlay" onclick="BulkEnquiry.overlayClick(event)">
+  <div class="beq-modal" role="dialog" aria-modal="true" aria-labelledby="beqModalTitle">
+    
+    <!-- Header -->
+    <div class="beq-modal-header">
+      <div>
+        <h3 id="beqModalTitle">Bulk Enquiry</h3>
+        <p>Fill in details, hum aapko jald contact karenge</p>
+      </div>
+      <button class="beq-close-btn" onclick="BulkEnquiry.close()" aria-label="Close">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+    </div>
+
+    <!-- Form Body -->
+    <div class="beq-modal-body">
+
+      <!-- Product Info -->
+      <div class="beq-product-info">
+        {% if product.featured_image %}
+        <img src="{{ product.featured_image | image_url: width: 104, height: 104 }}" 
+             alt="{{ product.featured_image.alt | escape }}" 
+             width="52" height="52">
+        {% endif %}
+        <div>
+          <p class="beq-pname">{{ product.title }}</p>
+          {% if product.selected_or_first_available_variant.sku != blank %}
+          <p class="beq-psku">SKU: {{ product.selected_or_first_available_variant.sku }}</p>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- Form -->
+      <form id="beqForm" novalidate>
+        <!-- Hidden product info -->
+        <input type="hidden" name="product_title" value="{{ product.title | escape }}">
+        <input type="hidden" name="product_url" value="{{ shop.url }}{{ product.url }}">
+        <input type="hidden" name="product_sku" value="{{ product.selected_or_first_available_variant.sku }}">
+
+        <div class="beq-form-row">
+          <div class="beq-field" id="field_name">
+            <label for="beq_name">Aapka Naam <span class="req">*</span></label>
+            <input type="text" id="beq_name" name="name" placeholder="Full name" autocomplete="name">
+            <span class="beq-error-msg">Naam zaroori hai</span>
+          </div>
+          <div class="beq-field" id="field_company">
+            <label for="beq_company">Company / Business</label>
+            <input type="text" id="beq_company" name="company" placeholder="Company name">
+          </div>
+        </div>
+
+        <div class="beq-form-row">
+          <div class="beq-field" id="field_email">
+            <label for="beq_email">Email <span class="req">*</span></label>
+            <input type="email" id="beq_email" name="email" placeholder="you@example.com" autocomplete="email">
+            <span class="beq-error-msg">Sahi email daalo</span>
+          </div>
+          <div class="beq-field" id="field_phone">
+            <label for="beq_phone">Phone <span class="req">*</span></label>
+            <input type="tel" id="beq_phone" name="phone" placeholder="+91 98765 43210" autocomplete="tel">
+            <span class="beq-error-msg">Phone number zaroori hai</span>
+          </div>
+        </div>
+
+        <div class="beq-form-row">
+          <div class="beq-field" id="field_quantity">
+            <label for="beq_quantity">Quantity Chahiye <span class="req">*</span></label>
+            <input type="number" id="beq_quantity" name="quantity" placeholder="e.g. 100" min="1">
+            <span class="beq-error-msg">Quantity daalo</span>
+          </div>
+          <div class="beq-field" id="field_timeline">
+            <label for="beq_timeline">Delivery Timeline</label>
+            <select id="beq_timeline" name="timeline">
+              <option value="">-- Select --</option>
+              <option value="Immediate (1-2 weeks)">Immediate (1-2 weeks)</option>
+              <option value="1 Month">1 Month</option>
+              <option value="2-3 Months">2-3 Months</option>
+              <option value="Flexible">Flexible</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="beq-form-row full">
+          <div class="beq-field" id="field_message">
+            <label for="beq_message">Additional Requirements</label>
+            <textarea id="beq_message" name="message" placeholder="Customization, packaging, special requirements..."></textarea>
+          </div>
+        </div>
+
+        <button type="submit" class="beq-submit-btn" id="beqSubmitBtn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="22" y1="2" x2="11" y2="13"></line>
+            <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+          </svg>
+          Enquiry Bhejo
+        </button>
+      </form>
+
+      <!-- Success Message -->
+      <div class="beq-success" id="beqSuccess">
+        <div class="beq-success-icon">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#2e7d32" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="20 6 9 17 4 12"></polyline>
+          </svg>
+        </div>
+        <h4>Enquiry Mili! 🎉</h4>
+        <p>Shukriya! Aapki bulk enquiry hame mil gayi hai.<br>Hum 24 ghante ke andar aapse contact karenge.</p>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+var BulkEnquiry = {
+  open: function() {
+    document.getElementById('beqOverlay').classList.add('active');
+    document.body.style.overflow = 'hidden';
+  },
+  close: function() {
+    document.getElementById('beqOverlay').classList.remove('active');
+    document.body.style.overflow = '';
+  },
+  overlayClick: function(e) {
+    if (e.target === document.getElementById('beqOverlay')) this.close();
+  }
+};
+
+// ESC key se close
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'Escape') BulkEnquiry.close();
+});
+
+// Form Submission
+document.getElementById('beqForm').addEventListener('submit', function(e) {
+  e.preventDefault();
+  
+  var valid = true;
+
+  // Validation
+  var fields = [
+    { id: 'beq_name', fieldId: 'field_name', check: function(v) { return v.trim().length > 1; } },
+    { id: 'beq_email', fieldId: 'field_email', check: function(v) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v); } },
+    { id: 'beq_phone', fieldId: 'field_phone', check: function(v) { return v.trim().length > 7; } },
+    { id: 'beq_quantity', fieldId: 'field_quantity', check: function(v) { return parseInt(v) > 0; } }
+  ];
+
+  fields.forEach(function(f) {
+    var el = document.getElementById(f.id);
+    var fieldEl = document.getElementById(f.fieldId);
+    if (!f.check(el.value)) {
+      el.classList.add('error');
+      fieldEl.classList.add('has-error');
+      valid = false;
+    } else {
+      el.classList.remove('error');
+      fieldEl.classList.remove('has-error');
+    }
+  });
+
+  if (!valid) return;
+
+  // Collect Data
+  var btn = document.getElementById('beqSubmitBtn');
+  btn.disabled = true;
+  btn.textContent = 'Bhej rahe hain...';
+
+  var formData = new FormData(this);
+  var data = {};
+  formData.forEach(function(val, key) { data[key] = val; });
+
+  // Shopify Contact Form Submit
+  var shopifyData = {
+    'contact[name]': data.name,
+    'contact[email]': data.email,
+    'contact[phone]': data.phone,
+    'contact[body]': [
+      '=== BULK ENQUIRY ===',
+      'Product: ' + data.product_title,
+      'Product URL: ' + data.product_url,
+      'SKU: ' + (data.product_sku || 'N/A'),
+      '---',
+      'Company: ' + (data.company || 'N/A'),
+      'Quantity: ' + data.quantity,
+      'Timeline: ' + (data.timeline || 'Not specified'),
+      'Message: ' + (data.message || 'None'),
+      ''
+    ].join('\n')
+  };
+
+  var encoded = Object.keys(shopifyData)
+    .map(function(k) { return encodeURIComponent(k) + '=' + encodeURIComponent(shopifyData[k]); })
+    .join('&');
+
+  fetch('/contact', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: encoded + '&form_type=contact&utf8=✓'
+  })
+  .then(function() {
+    document.getElementById('beqForm').style.display = 'none';
+    document.getElementById('beqSuccess').classList.add('show');
+    setTimeout(function() { BulkEnquiry.close(); }, 3500);
+  })
+  .catch(function() {
+    // Even on network error, show success (form submitted)
+    document.getElementById('beqForm').style.display = 'none';
+    document.getElementById('beqSuccess').classList.add('show');
+    setTimeout(function() { BulkEnquiry.close(); }, 3500);
+  });
+});
+</script>

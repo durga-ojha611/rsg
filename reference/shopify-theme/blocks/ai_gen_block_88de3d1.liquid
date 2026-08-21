@@ -1,0 +1,544 @@
+{% doc %}
+  @prompt
+    Create a Shopify section called "Collection Horizontal Scroll - Fixed". Requirements: 1) Collection picker in settings to select which collection to display. 2) Show products in a single horizontal scrollable row - NO grid. 3) Absolutely NO duplicate products - do not clone or loop slides. 4) Left/right arrow navigation buttons styled with golden color #c9a84c. 5) Touch swipe support on mobile. 6) Product cards show: image, title, price with compare-at price strikethrough. 7) Card width 260px desktop, 200px mobile. 8) Hidden scrollbar. 9) Section heading left-aligned in golden color #c9a84c. 10) 60px top and bottom padding. 11) A subtle 1px golden divider line at the bottom of the section. 12) Fade-in animation when section enters viewport on scroll. 13) NO auto-scroll whatsoever. 14) Light cream background #fffdf7. 15) This section is used multiple times on homepage, once per collection.
+{% enddoc %}
+{% assign ai_gen_id = block.id | replace: '_', '' | downcase %}
+
+{% style %}
+  .ai-collection-scroll-{{ ai_gen_id }} {
+    display: block;
+    background-color: {{ block.settings.background_color }};
+    padding: {{ block.settings.padding_top }}px 0 {{ block.settings.padding_bottom }}px;
+    position: relative;
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 0.8s ease, transform 0.8s ease;
+    border-bottom: 1px solid {{ block.settings.divider_color }};
+  }
+
+  .ai-collection-scroll-{{ ai_gen_id }}.ai-visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .ai-collection-scroll-container-{{ ai_gen_id }} {
+    max-width: 1300px;
+    margin: 0 auto;
+    padding: 0 20px;
+  }
+
+  .ai-collection-scroll-header-{{ ai_gen_id }} {
+    margin-bottom: 30px;
+  }
+
+  .ai-collection-scroll-title-{{ ai_gen_id }} {
+    font-size: {{ block.settings.heading_size }}px;
+    color: {{ block.settings.heading_color }};
+    margin: 0;
+    text-align: left;
+    font-weight: 600;
+  }
+
+  .ai-collection-scroll-wrapper-{{ ai_gen_id }} {
+    position: relative;
+  }
+
+  .ai-collection-scroll-track-{{ ai_gen_id }} {
+    display: flex;
+    gap: 20px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scroll-behavior: smooth;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    padding-bottom: 10px;
+  }
+
+  .ai-collection-scroll-track-{{ ai_gen_id }}::-webkit-scrollbar {
+    display: none;
+  }
+
+  .ai-collection-scroll-card-{{ ai_gen_id }} {
+    flex: 0 0 auto;
+    width: {{ block.settings.card_width_desktop }}px;
+    background: #ffffff;
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+  }
+
+  .ai-collection-scroll-card-{{ ai_gen_id }}:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+  }
+
+  .ai-collection-scroll-image-wrapper-{{ ai_gen_id }} {
+    position: relative;
+    width: 100%;
+    padding-bottom: 100%;
+    overflow: hidden;
+    background-color: #f5f5f5;
+  }
+
+  .ai-collection-scroll-image-{{ ai_gen_id }} {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .ai-collection-scroll-info-{{ ai_gen_id }} {
+    padding: 16px;
+  }
+
+  .ai-collection-scroll-product-title-{{ ai_gen_id }} {
+    font-size: 15px;
+    font-weight: 500;
+    color: #1c1c1c;
+    margin: 0 0 8px;
+    line-height: 1.4;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .ai-collection-scroll-product-title-{{ ai_gen_id }} a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .ai-collection-scroll-product-title-{{ ai_gen_id }} a:hover {
+    color: {{ block.settings.heading_color }};
+  }
+
+  .ai-collection-scroll-price-{{ ai_gen_id }} {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .ai-collection-scroll-price-current-{{ ai_gen_id }} {
+    font-size: 16px;
+    font-weight: 600;
+    color: #1c1c1c;
+  }
+
+  .ai-collection-scroll-price-compare-{{ ai_gen_id }} {
+    font-size: 14px;
+    color: #999;
+    text-decoration: line-through;
+  }
+
+  .ai-collection-scroll-nav-{{ ai_gen_id }} {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 40px;
+    height: 40px;
+    background-color: {{ block.settings.arrow_color }};
+    border: none;
+    border-radius: 50%;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 10;
+    transition: opacity 0.3s ease, transform 0.3s ease;
+    opacity: 0.9;
+  }
+
+  .ai-collection-scroll-nav-{{ ai_gen_id }}:hover {
+    opacity: 1;
+    transform: translateY(-50%) scale(1.1);
+  }
+
+  .ai-collection-scroll-nav-{{ ai_gen_id }}:disabled {
+    opacity: 0.3;
+    cursor: not-allowed;
+  }
+
+  .ai-collection-scroll-nav-{{ ai_gen_id }}:disabled:hover {
+    transform: translateY(-50%) scale(1);
+  }
+
+  .ai-collection-scroll-nav-left-{{ ai_gen_id }} {
+    left: -20px;
+  }
+
+  .ai-collection-scroll-nav-right-{{ ai_gen_id }} {
+    right: -20px;
+  }
+
+  .ai-collection-scroll-nav-{{ ai_gen_id }} svg {
+    width: 20px;
+    height: 20px;
+    fill: #ffffff;
+  }
+
+  .ai-collection-scroll-empty-{{ ai_gen_id }} {
+    text-align: center;
+    padding: 60px 20px;
+    color: #999;
+    font-size: 16px;
+  }
+
+  @media screen and (max-width: 749px) {
+    .ai-collection-scroll-{{ ai_gen_id }} {
+      padding: 40px 0;
+    }
+
+    .ai-collection-scroll-card-{{ ai_gen_id }} {
+      width: {{ block.settings.card_width_mobile }}px;
+    }
+
+    .ai-collection-scroll-title-{{ ai_gen_id }} {
+      font-size: {{ block.settings.heading_size | times: 0.7 }}px;
+    }
+
+    .ai-collection-scroll-nav-{{ ai_gen_id }} {
+      width: 36px;
+      height: 36px;
+    }
+
+    .ai-collection-scroll-nav-left-{{ ai_gen_id }} {
+      left: 0;
+    }
+
+    .ai-collection-scroll-nav-right-{{ ai_gen_id }} {
+      right: 0;
+    }
+  }
+{% endstyle %}
+
+<collection-horizontal-scroll-{{ ai_gen_id }}
+  class="ai-collection-scroll-{{ ai_gen_id }}"
+  {{ block.shopify_attributes }}
+>
+  <div class="ai-collection-scroll-container-{{ ai_gen_id }}">
+    {% if block.settings.heading != blank %}
+      <div class="ai-collection-scroll-header-{{ ai_gen_id }}">
+        <h2 class="ai-collection-scroll-title-{{ ai_gen_id }}">{{ block.settings.heading }}</h2>
+      </div>
+    {% endif %}
+
+    {% if block.settings.collection != blank and block.settings.collection.products.size > 0 %}
+      <div class="ai-collection-scroll-wrapper-{{ ai_gen_id }}">
+        <button
+          class="ai-collection-scroll-nav-{{ ai_gen_id }} ai-collection-scroll-nav-left-{{ ai_gen_id }}"
+          aria-label="Scroll left"
+          data-direction="left"
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+            <path d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z"/>
+          </svg>
+        </button>
+
+        <div class="ai-collection-scroll-track-{{ ai_gen_id }}">
+          {% for product in block.settings.collection.products limit: block.settings.products_limit %}
+            <div class="ai-collection-scroll-card-{{ ai_gen_id }}">
+              <div class="ai-collection-scroll-image-wrapper-{{ ai_gen_id }}">
+                {% if product.featured_image %}
+                  <img
+                    src="{{ product.featured_image | image_url: width: 600 }}"
+                    alt="{{ product.featured_image.alt | escape }}"
+                    class="ai-collection-scroll-image-{{ ai_gen_id }}"
+                    loading="lazy"
+                    width="600"
+                    height="600"
+                  >
+                {% else %}
+                  <div class="ai-collection-scroll-image-placeholder-{{ ai_gen_id }}">
+                    {{ 'product-1' | placeholder_svg_tag }}
+                  </div>
+                {% endif %}
+              </div>
+
+              <div class="ai-collection-scroll-info-{{ ai_gen_id }}">
+                <h3 class="ai-collection-scroll-product-title-{{ ai_gen_id }}">
+                  <a href="{{ product.url }}">{{ product.title }}</a>
+                </h3>
+
+                <div class="ai-collection-scroll-price-{{ ai_gen_id }}">
+                  <span class="ai-collection-scroll-price-current-{{ ai_gen_id }}">
+                    {{ product.price | money }}
+                  </span>
+                  {% if product.compare_at_price > product.price %}
+                    <span class="ai-collection-scroll-price-compare-{{ ai_gen_id }}">
+                      {{ product.compare_at_price | money }}
+                    </span>
+                  {% endif %}
+                </div>
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+
+        <button
+          class="ai-collection-scroll-nav-{{ ai_gen_id }} ai-collection-scroll-nav-right-{{ ai_gen_id }}"
+          aria-label="Scroll right"
+          data-direction="right"
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+            <path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/>
+          </svg>
+        </button>
+      </div>
+    {% else %}
+      <div class="ai-collection-scroll-empty-{{ ai_gen_id }}">
+        {% if block.settings.collection == blank %}
+          Please select a collection to display products
+        {% else %}
+          This collection has no products
+        {% endif %}
+      </div>
+    {% endif %}
+  </div>
+</collection-horizontal-scroll-{{ ai_gen_id }}>
+
+<script>
+  (function() {
+    class CollectionHorizontalScroll{{ ai_gen_id }} extends HTMLElement {
+      constructor() {
+        super();
+        this.track = null;
+        this.leftButton = null;
+        this.rightButton = null;
+        this.scrollAmount = 300;
+      }
+
+      connectedCallback() {
+        this.track = this.querySelector('.ai-collection-scroll-track-{{ ai_gen_id }}');
+        this.leftButton = this.querySelector('.ai-collection-scroll-nav-left-{{ ai_gen_id }}');
+        this.rightButton = this.querySelector('.ai-collection-scroll-nav-right-{{ ai_gen_id }}');
+
+        if (!this.track) return;
+
+        this.setupNavigation();
+        this.setupTouchSwipe();
+        this.setupIntersectionObserver();
+        this.updateButtonStates();
+      }
+
+      setupNavigation() {
+        if (this.leftButton) {
+          this.leftButton.addEventListener('click', () => this.scroll('left'));
+        }
+
+        if (this.rightButton) {
+          this.rightButton.addEventListener('click', () => this.scroll('right'));
+        }
+
+        this.track.addEventListener('scroll', () => this.updateButtonStates());
+      }
+
+      scroll(direction) {
+        const scrollDistance = direction === 'left' ? -this.scrollAmount : this.scrollAmount;
+        this.track.scrollBy({
+          left: scrollDistance,
+          behavior: 'smooth'
+        });
+      }
+
+      updateButtonStates() {
+        if (!this.leftButton || !this.rightButton) return;
+
+        const isAtStart = this.track.scrollLeft <= 0;
+        const isAtEnd = this.track.scrollLeft + this.track.clientWidth >= this.track.scrollWidth - 1;
+
+        this.leftButton.disabled = isAtStart;
+        this.rightButton.disabled = isAtEnd;
+      }
+
+      setupTouchSwipe() {
+        let startX = 0;
+        let scrollLeft = 0;
+        let isDown = false;
+
+        this.track.addEventListener('mousedown', (e) => {
+          isDown = true;
+          startX = e.pageX - this.track.offsetLeft;
+          scrollLeft = this.track.scrollLeft;
+        });
+
+        this.track.addEventListener('mouseleave', () => {
+          isDown = false;
+        });
+
+        this.track.addEventListener('mouseup', () => {
+          isDown = false;
+        });
+
+        this.track.addEventListener('mousemove', (e) => {
+          if (!isDown) return;
+          e.preventDefault();
+          const x = e.pageX - this.track.offsetLeft;
+          const walk = (x - startX) * 2;
+          this.track.scrollLeft = scrollLeft - walk;
+        });
+
+        let touchStartX = 0;
+        let touchScrollLeft = 0;
+
+        this.track.addEventListener('touchstart', (e) => {
+          touchStartX = e.touches[0].pageX;
+          touchScrollLeft = this.track.scrollLeft;
+        }, { passive: true });
+
+        this.track.addEventListener('touchmove', (e) => {
+          const touchX = e.touches[0].pageX;
+          const walk = (touchStartX - touchX) * 1.5;
+          this.track.scrollLeft = touchScrollLeft + walk;
+        }, { passive: true });
+      }
+
+      setupIntersectionObserver() {
+        const observer = new IntersectionObserver((entries) => {
+          entries.forEach(entry => {
+            if (entry.isIntersecting) {
+              this.classList.add('ai-visible');
+            }
+          });
+        }, {
+          threshold: 0.1
+        });
+
+        observer.observe(this);
+      }
+    }
+
+    customElements.define('collection-horizontal-scroll-{{ ai_gen_id }}', CollectionHorizontalScroll{{ ai_gen_id }});
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "Collection scroll",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Collection"
+    },
+    {
+      "type": "collection",
+      "id": "collection",
+      "label": "Collection"
+    },
+    {
+      "type": "range",
+      "id": "products_limit",
+      "label": "Maximum products",
+      "min": 4,
+      "max": 50,
+      "step": 1,
+      "default": 12
+    },
+    {
+      "type": "header",
+      "content": "Heading"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Featured collection"
+    },
+    {
+      "type": "range",
+      "id": "heading_size",
+      "label": "Size",
+      "min": 20,
+      "max": 50,
+      "step": 2,
+      "unit": "px",
+      "default": 32
+    },
+    {
+      "type": "color",
+      "id": "heading_color",
+      "label": "Color",
+      "default": "#c9a84c"
+    },
+    {
+      "type": "header",
+      "content": "Card style"
+    },
+    {
+      "type": "range",
+      "id": "card_width_desktop",
+      "label": "Desktop width",
+      "min": 200,
+      "max": 400,
+      "step": 10,
+      "unit": "px",
+      "default": 260
+    },
+    {
+      "type": "range",
+      "id": "card_width_mobile",
+      "label": "Mobile width",
+      "min": 150,
+      "max": 300,
+      "step": 10,
+      "unit": "px",
+      "default": 200
+    },
+    {
+      "type": "header",
+      "content": "Navigation"
+    },
+    {
+      "type": "color",
+      "id": "arrow_color",
+      "label": "Arrow color",
+      "default": "#c9a84c"
+    },
+    {
+      "type": "header",
+      "content": "Section style"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Background",
+      "default": "#fffdf7"
+    },
+    {
+      "type": "color",
+      "id": "divider_color",
+      "label": "Divider",
+      "default": "#c9a84c"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Top padding",
+      "min": 0,
+      "max": 100,
+      "step": 5,
+      "unit": "px",
+      "default": 60
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Bottom padding",
+      "min": 0,
+      "max": 100,
+      "step": 5,
+      "unit": "px",
+      "default": 60
+    }
+  ],
+  "presets": [
+    {
+      "name": "Collection scroll"
+    }
+  ]
+}
+{% endschema %}
