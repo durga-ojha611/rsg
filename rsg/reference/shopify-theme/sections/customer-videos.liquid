@@ -1,0 +1,346 @@
+<div class="rsg-video-section"
+style="background:{{ section.settings.bg_color }}">
+
+<div class="{{ section.settings.container_width }}">
+
+{% assign words = section.settings.heading | split: ' ' %}
+
+<div class="rsg-title-wrap">
+
+<h2 class="rsg-section-title">
+
+<span class="gold-text">
+{{ words[0] }}
+</span>
+
+<span class="black-text">
+{% for word in words offset:1 %}
+{{ word }}
+{% endfor %}
+</span>
+
+</h2>
+
+<div class="title-divider">
+<span></span>
+✦
+<span></span>
+</div>
+
+</div>
+
+<div class="video-slider-container">
+
+<button class="video-btn prev-btn">
+&#10094;
+</button>
+
+<div class="video-slider">
+
+{% for block in section.blocks %}
+
+<div class="video-card">
+
+<div class="video-wrapper">
+
+{% if block.settings.video != blank %}
+
+{{
+block.settings.video
+| video_tag:
+autoplay:true,
+loop:true,
+muted:true,
+controls:false,
+playsinline:true
+}}
+
+{% endif %}
+
+</div>
+
+</div>
+
+{% endfor %}
+
+</div>
+
+<button class="video-btn next-btn">
+&#10095;
+</button>
+
+</div>
+
+</div>
+</div>
+
+
+<style>
+
+.rsg-title-wrap{
+text-align:center;
+margin-bottom:40px;
+}
+
+.rsg-section-title{
+font-size:32px;
+font-family: "Cormorant Garamond", serif;
+font-weight:600;
+margin:0;
+line-height:1;
+}
+
+.gold-text{
+color:#c79a43;
+}
+
+.black-text{
+color:#222;
+}
+
+.title-divider{
+display:flex;
+align-items:center;
+justify-content:center;
+gap:15px;
+margin-top:18px;
+color: #c79a43;
+font-size:14px;
+}
+
+.title-divider span{
+width:120px;
+height:1px;
+background:#c79a43;
+display:block;
+}
+
+/* Mobile */
+
+@media(max-width:768px){
+
+.rsg-section-title{
+font-size:36px;
+}
+
+.title-divider span{
+width:60px;
+}
+
+}
+
+.rsg-video-section{
+padding:20px 0;
+background:#faf8f5;
+overflow:visible;
+}
+
+.video-slider-container{
+position:relative;
+width:100%;
+}
+
+.video-slider{
+display:flex;
+gap:18px;
+overflow-x:auto;
+scrollbar-width:none;
+scroll-behavior:smooth;
+padding:5px 0;
+}
+
+.video-slider::-webkit-scrollbar{
+display:none;
+}
+
+.video-card{
+flex:0 0 calc(20% - 15px);
+border-radius:15px;
+overflow:hidden;
+background:transparent;
+padding:0;
+min-height:auto;
+}
+
+/* Fix white space issue */
+.video-wrapper{
+line-height:0;
+border-radius:15px;
+overflow:hidden;
+box-shadow:0 3px 12px rgba(0,0,0,.08);
+}
+
+.video-wrapper video{
+width:100%;
+height:420px;
+display:block;
+object-fit:cover;
+border-radius:15px;
+}
+
+/* Buttons visible on all screen sizes, overlay on slider edges */
+.video-btn{
+display:flex;
+position:absolute;
+top:50%;
+transform:translateY(-50%);
+width:40px;
+height:40px;
+background:#c79a43;
+border:none;
+border-radius:50%;
+color:#fff;
+align-items:center;
+justify-content:center;
+cursor:pointer;
+z-index:5;
+font-size:16px;
+}
+
+.prev-btn{
+left:10px;
+}
+
+.next-btn{
+right:10px;
+}
+
+/* Tablet */
+
+@media(max-width:992px){
+
+.video-card{
+flex:0 0 calc(33.33% - 12px);
+}
+
+.video-wrapper video{
+height:380px;
+}
+
+}
+
+/* Mobile */
+
+@media(max-width:768px){
+
+.rsg-video-section{
+padding:40px 15px;
+}
+
+.video-card{
+flex:0 0 calc(50% - 10px);
+}
+
+.video-wrapper video{
+height:320px;
+}
+
+.video-btn{
+width:38px;
+height:38px;
+}
+
+.prev-btn{
+left:5px;
+}
+
+.next-btn{
+right:5px;
+}
+
+}
+
+</style>
+
+
+<script>
+
+document.addEventListener("DOMContentLoaded",()=>{
+
+document.querySelectorAll(".rsg-video-section").forEach((section)=>{
+
+const slider = section.querySelector(".video-slider");
+const next = section.querySelector(".next-btn");
+const prev = section.querySelector(".prev-btn");
+
+if(!slider) return;
+
+function getScrollAmount(){
+const card = slider.querySelector(".video-card");
+if(!card) return 300;
+const style = getComputedStyle(slider);
+const gap = parseInt(style.gap) || 18;
+return card.offsetWidth + gap;
+}
+
+if(next){
+next.onclick = ()=>{
+slider.scrollLeft += getScrollAmount();
+};
+}
+
+if(prev){
+prev.onclick = ()=>{
+slider.scrollLeft -= getScrollAmount();
+};
+}
+
+});
+
+});
+</script>
+
+
+{% schema %}
+{
+"name":"Customer Videos",
+"settings":[
+{
+"type":"text",
+"id":"heading",
+"label":"Heading",
+"default":"VIDEOS FROM OUR HAPPY CUSTOMERS"
+},
+{
+"type":"color",
+"id":"bg_color",
+"label":"Background Color",
+"default":"#faf8f5"
+},
+{
+"type":"select",
+"id":"container_width",
+"label":"Section Width",
+"default":"container",
+"options":[
+{
+"value":"container",
+"label":"Boxed"
+},
+{
+"value":"container-fluid",
+"label":"Full Width"
+}
+]
+}
+],
+"blocks":[
+{
+"type":"video",
+"name":"Video",
+"settings":[
+{
+"type":"video",
+"id":"video",
+"label":"Upload Video"
+}
+]
+}
+],
+"presets":[
+{
+"name":"Customer Videos"
+}
+]
+}
+{% endschema %}
